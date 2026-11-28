@@ -689,19 +689,45 @@ body.lang-ur .qr-toggle-btn{font-family:'Noto Nastaliq Urdu', serif;}
 .support-qr img{display:block; width:100%; max-width:230px; border-radius:4px;}
 .support-note{font-size:0.82rem; color:var(--text-muted); opacity:0.75;}
 
-/* FOOTER */
+/* FOOTER (v74) - always English and left-to-right, identical on every page and in every language mode:
+   font / line-height / direction are pinned so Urdu mode (Nastaliq, 2.4 line-height, rtl on <body>) cannot change it.
+   Colours come from the theme variables, so it follows the dark and the paper (light) theme by itself. */
 footer.site-footer{
-  /* the footer is ALWAYS English and left-to-right, identical on every page and in every language mode:
-     font / line-height / direction are pinned here so Urdu mode (which sets Nastaliq, 2.4 line-height and rtl on <body>) cannot change it */
-  font-family:'Noto Serif Devanagari','Lora', serif; line-height:1.9; direction:ltr; text-align:center;
-  padding:6vh 6vw 5vh; background:var(--ink-deep); position:relative; z-index:1;
-  border-top:1px solid rgba(var(--zf-rgb),0.1);
-  flex-shrink:0;
+  font-family:'Noto Serif Devanagari','Lora', serif; line-height:1.6; direction:ltr; text-align:left;
+  background:var(--ink-deep); position:relative; z-index:1; flex-shrink:0; overflow:hidden;
+  border-top:1px solid rgba(var(--zf-rgb),0.22);
+  padding:clamp(2.6rem,7vh,4.2rem) 6vw 0;
 }
-footer.site-footer .fineprint{font-size:0.75rem; color:#5c5c58; letter-spacing:0.1em; margin-bottom:0.6rem;}
-footer.site-footer .foot-links{display:flex; flex-wrap:wrap; justify-content:center; gap:0.6rem 1.2rem; font-size:0.8rem;}
-footer.site-footer .foot-links a{color:var(--text-muted); text-decoration:none; white-space:nowrap;}
-footer.site-footer .foot-links a:hover{color:var(--gold-soft);}
+footer.site-footer .sf-wrap{max-width:1120px; margin:0 auto; position:relative; z-index:1;}
+footer.site-footer .sf-top{display:grid; grid-template-columns:minmax(220px,1.05fr) 2.2fr; gap:2.6rem 3.4rem; align-items:start;}
+footer.site-footer .sf-name{font-family:'Playfair Display','Cormorant Garamond',serif; font-weight:600; font-size:1.7rem; line-height:1.15; color:var(--gold-soft); letter-spacing:.012em;}
+footer.site-footer .sf-about{margin:.7rem 0 1.1rem; max-width:30ch; font-size:.9rem; line-height:1.65; color:var(--text-muted);}
+footer.site-footer .sf-social{display:flex; gap:.6rem;}
+footer.site-footer .sf-ico{width:42px; height:42px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; color:var(--gold-soft); text-decoration:none; border:1px solid rgba(var(--zf-rgb),0.35); transition:background .2s,color .2s,border-color .2s;}
+footer.site-footer .sf-ico svg{width:19px; height:19px;}
+footer.site-footer .sf-ico:hover,footer.site-footer .sf-ico:focus-visible{background:var(--gold-soft); color:var(--ink-deep); border-color:var(--gold-soft);}
+footer.site-footer .sf-cols{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.8rem 1.6rem;}
+footer.site-footer .sf-col{display:flex; flex-direction:column; align-items:flex-start;}
+footer.site-footer .sf-col h4{font-family:'Playfair Display','Cormorant Garamond',serif; font-weight:600; font-size:1.02rem; color:var(--gold-soft); margin:0 0 .65rem; padding-bottom:.5rem; border-bottom:1px solid rgba(var(--zf-rgb),0.28); width:100%;}
+footer.site-footer .sf-col a{display:inline-block; padding:.28rem 0; font-size:.9rem; color:var(--text-muted); text-decoration:none; background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat; transition:color .2s,background-size .25s;}
+footer.site-footer .sf-col a:hover,footer.site-footer .sf-col a:focus-visible{color:var(--gold-soft); background-size:100% 1px;}
+footer.site-footer .sf-bar{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.8rem 1.5rem; margin-top:clamp(2rem,5vh,3rem); padding:1.1rem 0; border-top:1px solid rgba(var(--zf-rgb),0.2);}
+footer.site-footer .fineprint{font-size:.78rem; color:var(--text-muted); letter-spacing:.04em; margin:0;}
+footer.site-footer .sf-top-btn{display:inline-flex; align-items:center; gap:.45rem; background:none; border:1px solid rgba(var(--zf-rgb),0.35); color:var(--gold-soft); font:inherit; font-size:.8rem; padding:.45rem .95rem; border-radius:999px; cursor:pointer; transition:background .2s,color .2s;}
+footer.site-footer .sf-top-btn svg{width:15px; height:15px;}
+footer.site-footer .sf-top-btn:hover,footer.site-footer .sf-top-btn:focus-visible{background:var(--gold-soft); color:var(--ink-deep);}
+footer.site-footer .sf-mark{font-family:'Playfair Display','Cormorant Garamond',serif; font-weight:600; white-space:nowrap; text-align:center; user-select:none; pointer-events:none;
+  font-size:min(13.2vw,12.5rem); line-height:.82; letter-spacing:-.01em; margin-top:.3rem; padding-bottom:.02em; color:rgba(var(--zf-rgb),0.10);
+  -webkit-mask-image:linear-gradient(to bottom,#000 35%,transparent 100%); mask-image:linear-gradient(to bottom,#000 35%,transparent 100%);}
+footer.site-footer a:focus-visible,footer.site-footer button:focus-visible{outline:2px solid var(--gold-soft); outline-offset:3px; border-radius:4px;}
+@media (max-width:860px){
+  footer.site-footer .sf-top{grid-template-columns:1fr; gap:2rem;}
+  footer.site-footer .sf-cols{grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.7rem 1.4rem;}
+  footer.site-footer .sf-about{max-width:42ch;}
+}
+@media (max-width:420px){ footer.site-footer .sf-bar{flex-direction:column; align-items:flex-start;} }
+@media (prefers-reduced-motion:reduce){ footer.site-footer *{transition:none !important;} }
+@media print{ footer.site-footer .sf-mark,footer.site-footer .sf-cols,footer.site-footer .sf-social,footer.site-footer .sf-top-btn{display:none;} }
 
 /* TOAST */
 #site-toast{
@@ -1475,7 +1501,6 @@ html[data-theme="light"] #zf-splash{background:#f5f0e4;}
 html[data-theme="light"] #zf-splash span{color:#1e1c17;}
 html[data-theme="light"] #zf-splash img, html[data-theme="light"] .brand-logo{filter:invert(1);}
 html[data-theme="light"] img.brand-logo{filter:invert(1);}
-html[data-theme="light"] footer.site-footer .fineprint{color:#6a6558;}
 html[data-theme="light"] audio{color-scheme:light;}
 .zf-theme-btn{width:34px; height:34px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; background:transparent; border:0; color:var(--gold-soft); cursor:pointer; border-radius:50%; margin-right:2px; -webkit-tap-highlight-color:transparent;}
 .zf-theme-btn svg{width:20px; height:20px;}
@@ -1527,7 +1552,6 @@ html[data-theme="light"] .share-btn,html[data-theme="light"] .download-btn,html[
 html[data-theme="light"] .zf-mrow{border-top-color:rgba(var(--zf-rgb),.2)}
 html[data-theme="light"] .zf-snip{border-inline-start-color:rgba(var(--zf-rgb),.45)}
 html[data-theme="light"] .card,html[data-theme="light"] .zf-badge,html[data-theme="light"] .zf-streak,html[data-theme="light"] .zf-facts,html[data-theme="light"] .poem-item,html[data-theme="light"] .zf-cm-box,html[data-theme="light"] .sher-source{border-color:rgba(var(--zf-rgb),.38)}
-html[data-theme="light"] .site-footer{border-top-color:rgba(var(--zf-rgb),.3)}
 
 /* ---- v53: "More" dropdown in the nav (built by app.js; shown as a flat list again inside the hamburger menu) ---- */
 .nav-more{position:relative; display:inline-flex; align-items:center;}
