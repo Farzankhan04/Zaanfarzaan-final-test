@@ -2204,3 +2204,8 @@ html.zf-lazy-sgc .sher-carousel-slide:not(.zf-lit){background-image:none !import
 .np-fine{font-size:.8rem; color:var(--text-muted); opacity:.85}.np-fine a{color:inherit}
 @media (prefers-reduced-motion:reduce){.pf-card,.np-way{transition:none}.pf-card:hover,.np-way:hover{transform:none}}
 /* end v73 PROFILES + NAZRANA */
+
+/* v75: BEHR (metre) line under the "Ghazal · #N" tag - on the ghazal pages and in the ghazals list view */
+.behr{display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .7rem; margin:-.1rem 0 1.1rem; font-size:.86rem; color:var(--text-muted);}
+.behr-l{font-style:normal;}
+.behr-p{direction:ltr; unicode-bidi:isolate; font-family:'Lora',serif; font-variant-numeric:tabular-nums; letter-spacing:.14em; color:var(--gold-soft); padding:.1rem .8rem; border:1px solid rgba(var(--zf-rgb),0.32); border-radius:999px; white-space:normal;}
