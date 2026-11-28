@@ -562,6 +562,13 @@
       '</div>';
   }
 
+  /* v75: behr (metre) of a ghazal, e.g. 1222 1222 1222 1222 (field "behr" in ghazals-data.js) */
+  function behrHtml(item){
+    if(!item || !item.behr) return '';
+    var l = window.ZF_LANG, lab = l === 'en' ? 'Behr (meter)' : (l === 'ur' ? '\u0628\u062d\u0631' : '\u092c\u0939\u0930');
+    return '<div class="behr"><span class="behr-l">' + lab + '</span><span class="behr-p" dir="ltr">' + String(item.behr).replace(/[^0-9 ]/g, '') + '</span></div>';
+  }
+
   function renderDetail(item, idx){
     const prevItem = ITEMS[idx - 1];
     const nextItem = ITEMS[idx + 1];
@@ -569,6 +576,7 @@
       '<a href="' + CONFIG.listUrl + '" class="back-link" id="back-link">' + arrow('back') + ' ' + configLabel('backLabel') + '</a>' +
       '<div class="card manuscript reveal in" id="' + item.id + '">' +
         '<div class="kind">' + item.kind + '</div>' +
+        behrHtml(item) +
         itemTitleHtml(item) +
         itemVerses(item).join('') +
       '</div>' +

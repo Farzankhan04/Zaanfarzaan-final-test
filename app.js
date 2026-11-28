@@ -188,7 +188,7 @@ window.ZF_NEWSLETTER_USERNAME = 'Zaanfarzaan';
     entries.forEach(function(e){
       if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
     });
-  }, {threshold:0.1});
+  }, {threshold:0});   /* v75: 0, not 0.1 - on a long page (Privacy, Terms, Refund) 10% of the block is taller than the screen, so it never counted as visible and the page stayed blank until you scrolled */
   revealEls.forEach(function(el){ io.observe(el); });
 })();
 
