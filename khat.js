@@ -1,6 +1,7 @@
 /* khat.js (v72) — KHAT: send a sher as a LETTER.
    Compose: pick a sher (random, by mood, or by searching), write who it is for / from and a few lines, choose a paper -> a link.
    View (the link): a sealed envelope; tap it and it opens, the letter slides out, the sher is read in the reader's own script, with the meanings of its hard words.
+   (v74: the link is now khat.html#s=<8-char code>; the letter is kept in Supabase table zf_khat, see the helper block below. Old long #k= links still open.)
    EVERYTHING travels inside the link, after the "#" — the part of an address that is never sent to any server. Nothing is stored anywhere.
    Link:  khat.html#k=<url-safe base64 of {v:1, s:'g4.2' | t:[lines], to, f, m, p, d}>   (s = ghazal 4, sher 3; p = paper 0/1/2; d = date written)
    New letter with a sher already chosen:  khat.html#new=g4.2   (or  #new=t<base64 of the lines>), used by the "Send as a letter" button on the photo card.
@@ -17,6 +18,16 @@
   function clean(s, n){ return String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F<>]/g, ' ').replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').trim().slice(0, n); }
   function enc(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function dec(b){ b = String(b).replace(/-/g, '+').replace(/_/g, '/'); while(b.length % 4) b += '='; return JSON.parse(decodeURIComponent(escape(atob(b)))); }
+  /* v74: SHORT LINK. The letter is saved in the site's own Supabase table zf_khat under a random 8-character code (tools-DO-NOT-UPLOAD/supabase-khat.sql),
+     so the link is only  khat.html#s=<code>.  If the table is not set up / the network fails, the old long link (#k=...) is made instead, so sending never breaks. */
+  var SB = 'https://silqtikgdywjzebdehai.supabase.co/rest/v1/rpc/', SBK = 'sb_publishable_2GYkJE2I5Qtl2eSbDFcDvg_JI9Ha4t5';
+  var IDCH = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function newId(){ var a = new Uint8Array(8), o = ''; (window.crypto || window.msCrypto).getRandomValues(a); for(var i = 0; i < 8; i++) o += IDCH.charAt(a[i] % IDCH.length); return o; }
+  function rpc(fn, body){
+    var ctl = (typeof AbortController === 'function') ? new AbortController() : null, tm = ctl ? setTimeout(function(){ ctl.abort(); }, 9000) : 0;
+    return fetch(SB + fn, {method: 'POST', headers: {'apikey': SBK, 'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined})
+      .then(function(r){ if(tm) clearTimeout(tm); if(!r.ok) throw new Error('http ' + r.status); var ct = r.headers.get('content-type') || ''; return ct.indexOf('json') > -1 ? r.json() : null; });
+  }
   function linesOf(h){ var out = [], re = /<span class="line"[^>]*>([\s\S]*?)<\/span>/g, m; while((m = re.exec(h))){ out.push(m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").trim()); } return out; }
 
   var T = {
@@ -29,7 +40,9 @@
     to: ['किसके नाम', 'For (name)', 'کس کے نام'], from: ['आपका नाम (चाहें तो)', 'Your name (optional)', 'آپ کا نام (چاہیں تو)'], msg: ['दो पंक्तियाँ (चाहें तो)', 'A few lines (optional)', 'چند سطریں (چاہیں تو)'],
     paper: ['काग़ज़', 'Paper', 'کاغذ'], p0: ['पुराना काग़ज़', 'Old paper', 'پرانا کاغذ'], p1: ['रात', 'Night', 'رات'], p2: ['गुलाबी', 'Rose', 'گلابی'],
     make: ['लिंक बनाइए', 'Make the link', 'لنک بنائیے'], copy: ['लिंक कॉपी करें', 'Copy link', 'لنک کاپی کریں'], share: ['भेजिए', 'Send', 'بھیجیے'], see: ['खोलकर देखिए', 'Open it', 'کھول کر دیکھیے'], copied: ['कॉपी हो गया ✓', 'Copied ✓', 'کاپی ہو گیا ✓'],
-    private: ['आपका लिखा सिर्फ़ इस लिंक के अंदर रहता है — हमारे सर्वर पर कुछ नहीं जाता।', 'What you write stays inside this link — nothing is sent to our server.', 'آپ کا لکھا صرف اس لنک کے اندر رہتا ہے — ہمارے سرور پر کچھ نہیں جاتا۔'],
+    private: ['लिंक छोटा रखने के लिए आपका ख़त हमारे डेटाबेस में एक गुप्त कोड के नीचे रखा जाता है। उसे सिर्फ़ वही खोल सकता है जिसके पास लिंक हो; कोई सूची कहीं नहीं दिखती।', 'To keep the link short, your letter is saved in our database under a secret code. Only someone who has the link can open it; there is no public list of letters.', 'لنک چھوٹا رکھنے کے لیے آپ کا خط ہمارے ڈیٹابیس میں ایک خفیہ کوڈ کے تحت رکھا جاتا ہے۔ اسے صرف وہی کھول سکتا ہے جس کے پاس لنک ہو؛ خطوں کی کوئی عام فہرست نہیں ہے۔'],
+    making: ['बन रहा है…', 'Making…', 'بن رہا ہے…'], loading: ['ख़त खुल रहा है…', 'Opening the letter…', 'خط کھل رہا ہے…'],
+    longNote: ['छोटा लिंक अभी नहीं बन पाया, इसलिए यह लंबा लिंक दिया गया है। यह भी वैसे ही खुलता है।', 'A short link could not be made right now, so this longer link was made. It opens the same way.', 'چھوٹا لنک ابھی نہیں بن سکا، اس لیے یہ لمبا لنک دیا گیا ہے۔ یہ بھی اسی طرح کھلتا ہے۔'],
     preview: ['ऐसा दिखेगा', 'Preview', 'ایسا دکھے گا'], tap: ['खोलने के लिए छुइए', 'Tap to open', 'کھولنے کے لیے چھوئیے'],
     dear: ['प्रिय {n},', 'Dear {n},', '{n} کے نام،'], dearX: ['प्रिय दोस्त,', 'Dear friend,', 'پیارے دوست،'], to2: ['के नाम', 'To', 'کے نام'],
     meanings: ['मायने', 'Meanings', 'معنی'], readFull: ['पूरी ग़ज़ल पढ़ें', 'Read the full ghazal', 'پوری غزل پڑھیں'], photo: ['फ़ोटो कार्ड', 'Photo card', 'فوٹو کارڈ'], writeOwn: ['अपना ख़त लिखिए', 'Write your own letter', 'اپنا خط لکھیے'],
@@ -160,7 +173,7 @@
     if(pre && pre.s && resolve(pre.s)) st.s = pre.s; else if(pre && pre.t && resolve(null, pre.t)) st.t = pre.t; else st.s = randomSher('');
   }
   function curSher(){ return st.s ? resolve(st.s) : resolve(null, st.t); }
-  var found = [], linkText = '';
+  var found = [], linkText = '', longMade = false;
   function renderCompose(){
     var keepFocus = document.activeElement && root.contains(document.activeElement) ? document.activeElement.id : '';
     root.textContent = '';
@@ -208,13 +221,18 @@
       if(navigator.share){ var sb = el('button', 'kh-btn', tr(T.share)); sb.type = 'button'; sb.addEventListener('click', function(){ navigator.share({text: tr(T.shareText), url: linkText}).catch(function(){}); }); r.appendChild(sb); }
       var op = el('a', 'kh-btn', tr(T.see)); op.href = linkText; op.target = '_blank'; op.rel = 'noopener'; r.appendChild(op);
       out.appendChild(r);
+      if(longMade){ var ln = el('p', 'kh-note', tr(T.longNote)); out.appendChild(ln); }
     }
     make.addEventListener('click', function(){
+      if(make.disabled) return;
       var d = {v: 1, to: clean(st.to, LIM.to), f: clean(st.f, LIM.f), m: clean(st.m, LIM.m), p: st.p, d: today()};
       if(st.s) d.s = st.s; else d.t = st.t;
       Object.keys(d).forEach(function(k){ if(d[k] === '' ) delete d[k]; });
-      linkText = location.origin + location.pathname.replace(/[^\/]*$/, '') + 'khat.html#k=' + enc(d); showLink();
-      var f = document.getElementById('kh-linkv'); if(f) f.scrollIntoView({block: 'center', behavior: 'smooth'});
+      var base = location.origin + location.pathname.replace(/[^\/]*$/, '') + 'khat.html', label = make.textContent, id = newId();
+      make.disabled = true; make.textContent = tr(T.making);
+      rpc('khat_put', {p_id: id, p_data: d}).then(function(){ linkText = base + '#s=' + id; longMade = false; })
+        .catch(function(){ linkText = base + '#k=' + enc(d); longMade = true; })
+        .then(function(){ make.disabled = false; make.textContent = label; showLink(); var f = document.getElementById('kh-linkv'); if(f) f.scrollIntoView({block: 'center', behavior: 'smooth'}); });
     });
     showLink();
     root.appendChild(s3); root.appendChild(el('p', 'kh-note', tr(T.private)));
@@ -238,12 +256,27 @@
   var viewData = null;
   function boot(){
     var h = location.hash || '';
-    if(/^#k=/.test(h)){
-      try{ var d = dec(h.slice(3)); viewData = {s: d.s && typeof d.s === 'string' ? d.s : null, t: Array.isArray(d.t) ? d.t.slice(0, 4).map(function(x){ return clean(x, 90); }) : null,
+    function toView(d){
+      var v = {s: d.s && typeof d.s === 'string' ? d.s : null, t: Array.isArray(d.t) ? d.t.slice(0, 4).map(function(x){ return clean(x, 90); }) : null,
         to: clean(d.to, LIM.to), f: clean(d.f, LIM.f), m: clean(d.m, LIM.m), p: (d.p === 1 || d.p === 2) ? d.p : 0, d: /^\d{4}-\d{2}-\d{2}$/.test(d.d || '') ? d.d : ''};
-        if(!viewData.s && !(viewData.t && viewData.t.length)) throw 0; }
+      if(!v.s && !(v.t && v.t.length)) throw 0;
+      return v;
+    }
+    if(/^#k=/.test(h)){
+      try{ viewData = toView(dec(h.slice(3))); }
       catch(e){ viewData = null; renderBad(); return; }
       renderView(viewData); return;
+    }
+    var sm = /^#s=([A-Za-z0-9]{6,12})$/.exec(h);
+    if(sm){
+      root.textContent = ''; root.appendChild(el('p', 'kh-intro', tr(T.loading)));
+      var want = h;
+      rpc('khat_get', {p_id: sm[1]}).then(function(d){
+        if(location.hash !== want) return;                       /* the person moved on while it was loading */
+        try{ if(!d || typeof d !== 'object') throw 0; viewData = toView(d); }catch(e){ viewData = null; renderBad(); return; }
+        renderView(viewData);
+      }).catch(function(){ if(location.hash === want){ viewData = null; renderBad(); } });
+      return;
     }
     var pre = null, m = /^#new=(.+)$/.exec(h);
     if(m){ var v = m[1]; if(v.charAt(0) === 't'){ try{ pre = {t: dec(v.slice(1))}; }catch(e){} } else pre = {s: v}; }
