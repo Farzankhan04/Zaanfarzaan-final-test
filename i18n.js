@@ -185,7 +185,18 @@ function zfUpdateToggleUI(lang){
   });
 }
 
+/* v77: the heavy Nastaliq (Urdu) font is only fetched when Urdu is actually shown (the -ur pages keep it in their <head>) */
+function zfEnsureUrduFont(){
+  try{
+    if(document.getElementById('zf-ur-font') || document.querySelector('link[href*="Noto+Nastaliq+Urdu"]')) return;
+    var l = document.createElement('link'); l.id = 'zf-ur-font'; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap';
+    document.head.appendChild(l);
+  }catch(e){}
+}
+
 function zfApplyLang(lang){
+  if(lang === 'ur') zfEnsureUrduFont();
   zfApplyStaticTranslations(lang);
   document.documentElement.setAttribute('lang', lang);
   document.documentElement.setAttribute('dir', lang === 'ur' ? 'rtl' : 'ltr');

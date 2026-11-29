@@ -1330,7 +1330,7 @@ window.ZF_NEWEST_AUDIO = window.ZF_NEW_AUDIOS[0];
 (function(){
   try{
     if(/admin-comments|offline/.test(location.pathname)) return;
-    var s = document.createElement('script'); s.src = 'reader-tools.js?v=3'; s.defer = true; document.body.appendChild(s);
+    var s = document.createElement('script'); s.src = 'reader-tools.js?v=4'; s.defer = true; document.body.appendChild(s);
   }catch(e){}
 })();
 
