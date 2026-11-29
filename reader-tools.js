@@ -169,7 +169,8 @@
       var kind = nz ? T({hi:'नज़्म',en:'Nazm',ur:'نظم'}) : T({hi:'ग़ज़ल',en:'Ghazal',ur:'غزل'});
       var title = l === 'en' ? (r[2] || r[1]) : (l === 'ur' ? urT(r[1]) : r[1]);
       var arrow = l === 'ur' ? '←' : '→';
-      h += '<a href="' + base + '#' + r[0] + '"><span><span class="zf-rel-k">' + kind + ' · #' + num + '</span><span class="zf-rel-t">' + title.replace(/</g, '&lt;') + '</span></span><span class="zf-rel-go">' + arrow + '</span></a>';
+      var own = /(?:ghazal|nazm)-\d+\.html$/.test(location.pathname), hr = own ? (r[0] + '.html') : (base + '#' + r[0]);   /* v77: on a poem page link to the poem page itself */
+      h += '<a href="' + hr + '"><span><span class="zf-rel-k">' + kind + ' · #' + num + '</span><span class="zf-rel-t">' + title.replace(/</g, '&lt;') + '</span></span><span class="zf-rel-go">' + arrow + '</span></a>';
     });
     return '<h3>' + T({hi:'ये भी पढ़ें',en:'You may also like',ur:'یہ بھی پڑھیں'}) + '</h3>' + h;
   }
@@ -196,7 +197,8 @@
           var html = relHtml(id); if(!html) return;
           var w = doc.createElement('div'); w.className = 'zf-rel'; w.setAttribute('data-k', lang() + ':' + id); w.innerHTML = html;
           var anchor = first, n = first.nextElementSibling;
-          while(n && (n.classList.contains('manuscript') || n.classList.contains('zf-meanings'))){ anchor = n; n = n.nextElementSibling; }
+          while(n && (n.classList.contains('manuscript') || n.classList.contains('zf-meanings') || n.classList.contains('zf-nzaudio'))){ anchor = n; n = n.nextElementSibling; }
+          if(n && n.classList.contains('poem-nav-buttons')) anchor = n;   /* order: poem, next/prev, related, share, dedicate, newsletter */
           anchor.parentNode.insertBefore(w, anchor.nextSibling);
         });
       });
