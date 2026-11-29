@@ -2288,6 +2288,7 @@ main > section.zf-continue:empty,main > section.zf-new:empty,main > section.zf-m
 
 /* v77: static sections (ashaar / explore / khat) and the Behr guide page. Built by tools-DO-NOT-UPLOAD/build_static_sections.py */
 .seo-index,.xf-about,.kh-about{max-width:980px; margin:0 auto; padding:0 6vw 4rem;}
+main > section.seo-index.home-index{margin-top:var(--hg); padding-bottom:var(--hg);}
 .xf-about{padding:0 0 3rem; margin-top:2.4rem; border-top:1px solid rgba(var(--zf-rgb),.2); padding-top:1.6rem;}
 .seo-index h2,.xf-about h2,.kh-about h2{font-size:1.35rem; color:var(--gold-soft); font-weight:700; margin:1.6rem 0 .6rem;}
 .seo-index h3{font-size:1.05rem; color:var(--gold-soft); margin:1.6rem 0 .5rem;}
@@ -2306,7 +2307,7 @@ main > section.zf-continue:empty,main > section.zf-new:empty,main > section.zf-m
 .behr-guide .bg-intro p{color:var(--text-muted); line-height:1.9; font-size:.98rem;}
 .behr-group{margin-top:1.4rem; padding-top:1rem; border-top:1px solid rgba(var(--zf-rgb),.2); scroll-margin-top:100px;}
 .behr-group h3{display:flex; align-items:center; gap:.7rem; margin:0 0 .4rem; font-size:1rem;}
-.behr-group .behr-p{display:inline-block; direction:ltr; font-family:'Lora',serif; letter-spacing:.14em; color:var(--gold-soft); padding:.12rem .8rem; border:1px solid rgba(var(--zf-rgb),.32); border-radius:18px; max-width:100%; font-weight:600;}
+.behr-group .behr-p{display:inline-block; direction:ltr; font-family:'Lora',serif; letter-spacing:.14em; color:var(--gold-soft); padding:.12rem .8rem; border:1px solid rgba(var(--zf-rgb),.32); border-radius:999px; font-weight:600;}
 .behr-group .behr-n{color:var(--text-muted); font-size:.82rem; font-weight:400;}
 .behr-group:target .behr-p{background:var(--gold-soft); color:var(--ink-deep);}
 a.behr-p{text-decoration:none; transition:background .2s,color .2s;}
