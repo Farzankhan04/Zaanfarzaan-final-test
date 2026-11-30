@@ -2220,6 +2220,131 @@ main .nav-card .nav-card-preview{display:none !important;}   /* the hover line m
 main .hero .hero-cta{display:grid; grid-template-columns:1fr 1fr; gap:.7rem; width:min(100%,440px); margin-left:auto; margin-right:auto; flex-wrap:nowrap;}
 main .hero .hero-cta .hero-btn{display:flex; align-items:center; justify-content:center; text-align:center; min-width:0; white-space:nowrap;}
 
+/* v77: the site-header rule "nav{position:sticky;background;padding...}" also hit every OTHER <nav> (explore story rail, mood chips): they stuck under the header as a panel.
+   They are reset here, and the explore rails now run edge to edge of the screen (no clipped end / gap on the right). */
+html nav.xf-stories,html nav.zm-moods,html.is-scrolling nav.xf-stories,html.is-scrolling nav.zm-moods,html[data-theme] nav.xf-stories,html[data-theme] nav.zm-moods{
+  position:static !important; z-index:auto !important; background:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; border-bottom:0 !important;}
+.xf-page .xf-stories,.xf-page .xf-chips{margin-inline:-4vw; padding-inline:4vw; max-width:none; width:auto; scroll-padding-inline:4vw; overscroll-behavior-x:contain;}
+@media (min-width:600px){ .xf-page .xf-stories,.xf-page .xf-chips{margin-inline:-3vw; padding-inline:3vw; scroll-padding-inline:3vw;} }
+
+/* v77: HOME RHYTHM - one gap (--hg) between every block of the home page (before: a mix of vh, rem and different padding-bottoms) */
+:root{--hg:clamp(2.6rem,6.5vh,4rem);}
+main > .flourish{margin-top:calc(var(--hg) * .5); margin-bottom:0;}
+main > section.zf-continue,main > section.sher-widget,main > section.zf-new,main > section.sher-gallery,main > section.zf-mood,main > section.zf-voices,main > section.meet-poet{
+  margin-top:var(--hg); margin-bottom:0; padding-top:0; padding-bottom:0;}
+main > section.zf-explore-band{margin-top:var(--hg); margin-bottom:0;}
+main > .stat-strip{margin-top:var(--hg); margin-bottom:0;}
+main > .nav-cards{margin-top:var(--hg); padding-top:0; padding-bottom:var(--hg);}
+main > section.zf-continue:empty,main > section.zf-new:empty,main > section.zf-mood:empty,main > section.zf-voices:empty{display:none;}
+
+/* v77: static sections (ashaar / explore / khat) and the Behr guide page. Built by tools-DO-NOT-UPLOAD/build_static_sections.py */
+.seo-index,.xf-about,.kh-about{max-width:980px; margin:0 auto; padding:0 6vw 4rem;}
+main > section.seo-index.home-index{margin-top:var(--hg); padding-bottom:var(--hg);}
+.xf-about{padding:0 0 3rem; margin-top:2.4rem; border-top:1px solid rgba(var(--zf-rgb),.2); padding-top:1.6rem;}
+.seo-index h2,.xf-about h2,.kh-about h2{font-size:1.35rem; color:var(--gold-soft); font-weight:700; margin:1.6rem 0 .6rem;}
+.seo-index h3{font-size:1.05rem; color:var(--gold-soft); margin:1.6rem 0 .5rem;}
+.seo-index p,.xf-about p,.kh-about p,.kh-about li{color:var(--text-muted); font-size:.95rem; line-height:1.85;}
+.kh-about ol{padding-inline-start:1.3rem; margin:.5rem 0 0;}
+.seo-index-list{list-style:none; padding:0; margin:.4rem 0 0; columns:2 19rem; column-gap:2rem;}
+.seo-index-list li{break-inside:avoid; margin:0;}
+.seo-index-list a{display:block; padding:.4rem 0; color:var(--text-muted); text-decoration:none; font-size:.9rem; line-height:1.55; transition:color .2s;}
+.seo-index-list a:hover,.seo-index-list a:focus-visible{color:var(--gold-soft);}
+.si-n{color:var(--gold-soft); font-variant-numeric:tabular-nums; margin-inline-end:.25rem;}
+.xf-about-links{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.9rem;}
+.xf-about-links a{padding:.4rem .9rem; border:1px solid rgba(var(--zf-rgb),.35); border-radius:999px; color:var(--gold-soft); text-decoration:none; font-size:.88rem; transition:background .2s,color .2s;}
+.xf-about-links a:hover,.xf-about-links a:focus-visible{background:var(--gold-soft); color:var(--ink-deep);}
+.behr-guide{max-width:900px; margin:0 auto; padding:0 6vw 12vh;}
+.behr-guide h2{font-size:1.4rem; color:var(--gold-soft); font-weight:700; margin:2rem 0 .6rem;}
+.behr-guide .bg-intro p{color:var(--text-muted); line-height:1.9; font-size:.98rem;}
+.behr-group{margin-top:1.4rem; padding-top:1rem; border-top:1px solid rgba(var(--zf-rgb),.2); scroll-margin-top:100px;}
+.behr-group h3{display:flex; align-items:center; gap:.7rem; margin:0 0 .4rem; font-size:1rem;}
+.behr-group .behr-p{display:inline-block; direction:ltr; font-family:'Lora',serif; letter-spacing:.14em; color:var(--gold-soft); padding:.12rem .8rem; border:1px solid rgba(var(--zf-rgb),.32); border-radius:999px; font-weight:600;}
+.behr-group .behr-n{color:var(--text-muted); font-size:.82rem; font-weight:400;}
+.behr-group:target .behr-p{background:var(--gold-soft); color:var(--ink-deep);}
+a.behr-p{text-decoration:none; transition:background .2s,color .2s;}
+a.behr-p:hover,a.behr-p:focus-visible{background:var(--gold-soft); color:var(--ink-deep);}
+
+/* v79: extras (zf-extras.js) - voice search button, reading progress, ripple, toast, shortcuts help, print, footer newsletter, glossary, page transitions */
+.collection-search .zf-mic{flex:none; width:40px; height:40px; padding:0; border-radius:50%; border:1px solid rgba(var(--zf-rgb),.35); background:transparent; color:var(--gold-soft); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:background .2s,color .2s;}
+.collection-search .zf-mic svg{width:19px; height:19px; color:inherit;}
+.collection-search .zf-mic:hover,.collection-search .zf-mic:focus-visible{background:var(--gold-soft); color:var(--ink-deep);}
+.collection-search .zf-mic.on{background:#a33; border-color:#a33; color:#fff; animation:zfMicPulse 1.2s ease-in-out infinite;}
+@keyframes zfMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(170,51,51,.45)} 50%{box-shadow:0 0 0 9px rgba(170,51,51,0)}}
+.zf-progress{position:fixed; top:0; left:0; right:0; height:3px; z-index:9990; pointer-events:none; opacity:0; transition:opacity .25s;}
+.zf-progress i{display:block; height:100%; transform-origin:left center; transform:scaleX(0); background:linear-gradient(90deg,var(--gold),var(--gold-soft));}
+html[dir="rtl"] .zf-progress i{transform-origin:right center;}
+.zf-rip-host{position:relative; overflow:hidden;}
+.zf-rip{position:absolute; border-radius:50%; background:currentColor; opacity:.22; transform:scale(0); animation:zfRip .6s ease-out forwards; pointer-events:none;}
+@keyframes zfRip{to{transform:scale(1); opacity:0}}
+.zf-x-toast{position:fixed; left:50%; bottom:calc(var(--zf-bn-h,0px) + 5.5rem); transform:translate(-50%,12px); background:var(--ink-deep); color:var(--text-light); border:1px solid rgba(var(--zf-rgb),.4); padding:.55rem 1rem; border-radius:999px; font-size:.88rem; opacity:0; pointer-events:none; transition:opacity .2s,transform .2s; z-index:9995;}
+.zf-x-toast.on{opacity:1; transform:translate(-50%,0);}
+.zf-x-help{position:fixed; inset:0; z-index:9996; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:1rem;}
+.zf-x-help-box{position:relative; background:var(--ink-deep); color:var(--text-light); border:1px solid rgba(var(--zf-rgb),.4); border-radius:12px; padding:1.6rem 1.8rem; max-width:420px; width:100%;}
+.zf-x-help-box h2{font-size:1.15rem; color:var(--gold-soft); margin:0 0 1rem;}
+.zf-x-help-box dl{display:grid; gap:.55rem; margin:0;}
+.zf-x-help-box dl div{display:flex; align-items:center; gap:.9rem;}
+.zf-x-help-box kbd{min-width:2.4rem; text-align:center; padding:.15rem .5rem; border:1px solid rgba(var(--zf-rgb),.45); border-bottom-width:2px; border-radius:6px; font-family:'Lora',serif; font-size:.85rem; color:var(--gold-soft); direction:ltr;}
+.zf-x-help-x{position:absolute; top:.7rem; inset-inline-end:.8rem; background:none; border:0; color:var(--text-muted); font-size:1.1rem; cursor:pointer; padding:.3rem;}
+.zf-print-btn{color:var(--gold-soft); background:transparent; border:1px solid rgba(220,220,214,.35); border-radius:999px; padding:.38rem .95rem; font-size:.88rem; font-family:'Lora','Noto Serif Devanagari',sans-serif; cursor:pointer;}
+.zf-print-btn:hover,.zf-print-btn:focus-visible{border-color:var(--gold-soft); background:rgba(255,255,255,.06);}
+/* a hairline between the couplets of a poem card */
+.manuscript .verse:not(:last-child)::after{content:""; display:block; width:28px; height:1px; margin:1.05rem auto 0; background:var(--gold-soft); opacity:.28;}
+/* footer: newsletter mini-form (added by zf-extras.js only when the page has no newsletter box) and the shortcuts button */
+.sf-sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);}
+footer.site-footer .sf-nl{margin-top:1.3rem; max-width:30rem;}
+footer.site-footer .sf-nl-h{font-size:.88rem; color:var(--text-light); margin:0 0 .5rem;}
+footer.site-footer .sf-nl form{display:flex; gap:.5rem;}
+footer.site-footer .sf-nl input[type=email]{flex:1; min-width:0; background:rgba(var(--zf-rgb2),.06); border:1px solid rgba(var(--zf-rgb),.35); color:var(--text-light); border-radius:999px; padding:.6rem 1rem; font-size:.9rem; font-family:inherit; min-height:44px;}
+footer.site-footer .sf-nl button{background:var(--gold-soft); color:var(--ink-deep); border:0; border-radius:999px; padding:.6rem 1.1rem; font-size:.88rem; font-weight:600; cursor:pointer; font-family:inherit; min-height:44px;}
+footer.site-footer .sf-nl-thanks{font-size:.88rem; color:var(--gold-soft); margin:0;}
+footer.site-footer .sf-keys{display:none;}
+@media (hover:hover) and (pointer:fine){ footer.site-footer .sf-keys{display:inline-flex; align-items:center; gap:.5rem; background:none; border:1px solid rgba(var(--zf-rgb),.35); color:var(--gold-soft); font:inherit; font-size:.8rem; padding:.45rem .95rem; border-radius:999px; cursor:pointer;} footer.site-footer .sf-keys kbd{font-family:'Lora',serif; font-size:.78rem; border:1px solid rgba(var(--zf-rgb),.45); border-radius:4px; padding:0 .35rem;} footer.site-footer .sf-keys:hover{background:var(--gold-soft); color:var(--ink-deep);} }
+footer.site-footer .sf-bar-r{display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;}
+/* touch targets: at least 44px */
+footer.site-footer .sf-ico{width:44px; height:44px;}
+footer.site-footer .sf-top-btn{min-height:44px;}
+footer.site-footer .sf-col a{padding:.5rem 0;}
+/* glossary page */
+.gl-wrap{max-width:900px; margin:0 auto; padding:0 6vw 12vh;}
+.gl-find{max-width:520px; margin:0 auto 1.4rem;}
+.gl-az{display:flex; flex-wrap:wrap; justify-content:center; gap:.35rem; margin:0 0 2rem; position:sticky; top:72px; z-index:5; padding:.5rem 0; background:var(--ink-deep);}
+.gl-az a{min-width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; border:1px solid rgba(var(--zf-rgb),.3); border-radius:8px; color:var(--gold-soft); text-decoration:none; font-family:'Lora',serif; font-size:.9rem;}
+.gl-az a:hover,.gl-az a:focus-visible{background:var(--gold-soft); color:var(--ink-deep);}
+.gl-letter{scroll-margin-top:130px; margin-top:2rem;}
+.gl-letter h2{font-family:'Playfair Display','Lora',serif; font-size:1.6rem; color:var(--gold-soft); border-bottom:1px solid rgba(var(--zf-rgb),.3); padding-bottom:.3rem; margin:0 0 .8rem;}
+.gl-list{margin:0; display:grid; gap:.1rem;}
+.gl-item{padding:.7rem 0; border-bottom:1px solid rgba(var(--zf-rgb),.12);}
+.gl-item dt{font-size:1.1rem; font-weight:700; color:var(--text-light);}
+.gl-item dt small{font-weight:400; color:var(--text-muted); font-family:'Lora',serif; font-size:.85rem; margin-inline-start:.5rem;}
+.gl-item dd{margin:.15rem 0 0; color:var(--text-muted); font-size:.95rem; line-height:1.7;}
+.gl-item dd a{color:var(--gold-soft); text-decoration:none; font-size:.82rem; margin-inline-end:.7rem; white-space:nowrap;}
+.gl-item dd a:hover{text-decoration:underline;}
+.gl-item[hidden],.gl-letter[hidden]{display:none;}
+.gl-none{text-align:center; color:var(--text-muted); padding:2rem 0;}
+/* smooth page change (Chrome / Edge): a very short cross-fade. To switch it off, delete this one block. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto;}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.14s;}
+}
+/* print / "Save as PDF": only the open poem, black on white */
+@media print{
+  @page{margin:18mm 16mm;}
+  html,body{background:#fff !important; color:#000 !important;}
+  body > :not(main){display:none !important;}
+  main > :not(.poem-detail){display:none !important;}
+  .poem-detail > :not(.manuscript):not(.card){display:none !important;}
+  .poem-detail::before{content:"Zaan Farzaan \00b7  zaanfarzaan.site"; display:block; font:11pt Georgia,serif; color:#555 !important; border-bottom:1px solid #bbb; padding-bottom:6pt; margin-bottom:14pt;}
+  .poem-detail,.manuscript,.card{background:none !important; border:0 !important; box-shadow:none !important; animation:none !important; backdrop-filter:none !important; padding-left:0 !important; padding-right:0 !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important;}
+  .manuscript::before,.manuscript::after,.card::before,.card::after{display:none !important;}
+  .manuscript .verse,.card .verse{opacity:1 !important; animation:none !important; transform:none !important; color:#000 !important; break-inside:avoid; page-break-inside:avoid;}
+  .manuscript .verse::after{display:none !important;}
+  .poem-detail *{color:#000 !important; text-shadow:none !important;}
+  .poem-detail .kind{color:#555 !important;}
+  .share-btn,.download-btn,.favorite-btn,.copy-btn,.zf-print-btn{display:none !important;}
+  ::view-transition{display:none !important;}
+  #zf-splash,.zf-splash,.zf-x-help,.zf-x-toast,.zf-progress{display:none !important;}
+}
+
 /* FEEDBACK (v76) - ruled-paper message box, topic chips, star rating, side note. Built by tools-DO-NOT-UPLOAD/build_feedback_pages.py */
 .fb-wrap{max-width:980px; margin:0 auto; padding:1vh 6vw 14vh; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,300px); gap:2.4rem 3.2rem; align-items:start;}
 .fb-main{min-width:0;}
@@ -2268,47 +2393,10 @@ main .hero .hero-cta .hero-btn{display:flex; align-items:center; justify-content
 }
 @media (max-width:520px){ .fb-two{grid-template-columns:1fr;} }
 @media (prefers-reduced-motion:reduce){ .fb-chip span,.fb-stars label{transition:none;} }
-
-/* v77: the site-header rule "nav{position:sticky;background;padding...}" also hit every OTHER <nav> (explore story rail, mood chips): they stuck under the header as a panel.
-   They are reset here, and the explore rails now run edge to edge of the screen (no clipped end / gap on the right). */
-html nav.xf-stories,html nav.zm-moods,html.is-scrolling nav.xf-stories,html.is-scrolling nav.zm-moods,html[data-theme] nav.xf-stories,html[data-theme] nav.zm-moods{
-  position:static !important; z-index:auto !important; background:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; border-bottom:0 !important;}
-.xf-page .xf-stories,.xf-page .xf-chips{margin-inline:-4vw; padding-inline:4vw; max-width:none; width:auto; scroll-padding-inline:4vw; overscroll-behavior-x:contain;}
-@media (min-width:600px){ .xf-page .xf-stories,.xf-page .xf-chips{margin-inline:-3vw; padding-inline:3vw; scroll-padding-inline:3vw;} }
-
-/* v77: HOME RHYTHM - one gap (--hg) between every block of the home page (before: a mix of vh, rem and different padding-bottoms) */
-:root{--hg:clamp(2.6rem,6.5vh,4rem);}
-main > .flourish{margin-top:calc(var(--hg) * .5); margin-bottom:0;}
-main > section.zf-continue,main > section.sher-widget,main > section.zf-new,main > section.sher-gallery,main > section.zf-mood,main > section.zf-voices,main > section.meet-poet{
-  margin-top:var(--hg); margin-bottom:0; padding-top:0; padding-bottom:0;}
-main > section.zf-explore-band{margin-top:var(--hg); margin-bottom:0;}
-main > .stat-strip{margin-top:var(--hg); margin-bottom:0;}
-main > .nav-cards{margin-top:var(--hg); padding-top:0; padding-bottom:var(--hg);}
-main > section.zf-continue:empty,main > section.zf-new:empty,main > section.zf-mood:empty,main > section.zf-voices:empty{display:none;}
-
-/* v77: static sections (ashaar / explore / khat) and the Behr guide page. Built by tools-DO-NOT-UPLOAD/build_static_sections.py */
-.seo-index,.xf-about,.kh-about{max-width:980px; margin:0 auto; padding:0 6vw 4rem;}
-main > section.seo-index.home-index{margin-top:var(--hg); padding-bottom:var(--hg);}
-.xf-about{padding:0 0 3rem; margin-top:2.4rem; border-top:1px solid rgba(var(--zf-rgb),.2); padding-top:1.6rem;}
-.seo-index h2,.xf-about h2,.kh-about h2{font-size:1.35rem; color:var(--gold-soft); font-weight:700; margin:1.6rem 0 .6rem;}
-.seo-index h3{font-size:1.05rem; color:var(--gold-soft); margin:1.6rem 0 .5rem;}
-.seo-index p,.xf-about p,.kh-about p,.kh-about li{color:var(--text-muted); font-size:.95rem; line-height:1.85;}
-.kh-about ol{padding-inline-start:1.3rem; margin:.5rem 0 0;}
-.seo-index-list{list-style:none; padding:0; margin:.4rem 0 0; columns:2 19rem; column-gap:2rem;}
-.seo-index-list li{break-inside:avoid; margin:0;}
-.seo-index-list a{display:block; padding:.4rem 0; color:var(--text-muted); text-decoration:none; font-size:.9rem; line-height:1.55; transition:color .2s;}
-.seo-index-list a:hover,.seo-index-list a:focus-visible{color:var(--gold-soft);}
-.si-n{color:var(--gold-soft); font-variant-numeric:tabular-nums; margin-inline-end:.25rem;}
-.xf-about-links{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.9rem;}
-.xf-about-links a{padding:.4rem .9rem; border:1px solid rgba(var(--zf-rgb),.35); border-radius:999px; color:var(--gold-soft); text-decoration:none; font-size:.88rem; transition:background .2s,color .2s;}
-.xf-about-links a:hover,.xf-about-links a:focus-visible{background:var(--gold-soft); color:var(--ink-deep);}
-.behr-guide{max-width:900px; margin:0 auto; padding:0 6vw 12vh;}
-.behr-guide h2{font-size:1.4rem; color:var(--gold-soft); font-weight:700; margin:2rem 0 .6rem;}
-.behr-guide .bg-intro p{color:var(--text-muted); line-height:1.9; font-size:.98rem;}
-.behr-group{margin-top:1.4rem; padding-top:1rem; border-top:1px solid rgba(var(--zf-rgb),.2); scroll-margin-top:100px;}
-.behr-group h3{display:flex; align-items:center; gap:.7rem; margin:0 0 .4rem; font-size:1rem;}
-.behr-group .behr-p{display:inline-block; direction:ltr; font-family:'Lora',serif; letter-spacing:.14em; color:var(--gold-soft); padding:.12rem .8rem; border:1px solid rgba(var(--zf-rgb),.32); border-radius:999px; font-weight:600;}
-.behr-group .behr-n{color:var(--text-muted); font-size:.82rem; font-weight:400;}
-.behr-group:target .behr-p{background:var(--gold-soft); color:var(--ink-deep);}
-a.behr-p{text-decoration:none; transition:background .2s,color .2s;}
-a.behr-p:hover,a.behr-p:focus-visible{background:var(--gold-soft); color:var(--ink-deep);}
+.zf-gl-link{margin:.9rem 0 0; font-size:.88rem;}
+.zf-gl-link a{color:var(--gold-soft); text-decoration:none;}
+.zf-gl-link a:hover{text-decoration:underline;}
+/* v79: contrast - the small "Ghazal · #N" label was 4.0:1 on the paper theme (AA needs 4.5:1) */
+html[data-theme="light"] .kind{color:#5a5649;}
+/* v79: the two home blocks that the v77 rhythm rule missed (word of the day, newsletter box) now use the same gap */
+main > .zf-lafz,main > .zf-newsletter{margin-top:var(--hg); margin-bottom:0;}

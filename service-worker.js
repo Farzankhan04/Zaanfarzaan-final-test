@@ -17,7 +17,7 @@ var AUDIO = 'zf-audio-v1';      /* saved-for-offline recordings (filled by audio
 var PRECACHE = ['/', '/index.html', '/index-en.html', '/index-ur.html', '/ghazals.html', '/ghazals-en.html', '/ghazals-ur.html', '/nazms.html', '/nazms-en.html', '/nazms-ur.html',
   '/audios.html', '/audios-en.html', '/audios-ur.html', '/about.html', '/offline.html', '/style.css', '/app.js', '/i18n.js', '/logo.png', '/logo-dark.png', '/playfair-display-600.woff2',
   '/favicon.ico', '/icon-192.png', '/manifest.json'];
-var WARM = ['/collection.js', '/search.js', '/home-features.js', '/home-carousel.js', '/home-extras.js', '/mood-data.js', '/sher-image.js', '/lafz.js', '/zf-find.js', '/lafz-data.js', '/lafz-today.js',
+var WARM = ['/zf-extras.js', '/glossary.html', '/collection.js', '/search.js', '/home-features.js', '/home-carousel.js', '/home-extras.js', '/mood-data.js', '/sher-image.js', '/lafz.js', '/zf-find.js', '/lafz-data.js', '/lafz-today.js',
   '/audio-shell.js', '/reader-tools.js', '/related-data.js', '/ashaar.js', '/audios.js', '/audio-skin.js', '/audio-library.js', '/audio-offline.js', '/comments.js', '/ur-translit.js',
   '/ghazals-data.js', '/nazms-data.js'];
 for(var i2 = 1; i2 <= 40; i2++) WARM.push('/ghazal-' + i2 + '.html');

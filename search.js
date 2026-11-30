@@ -28,6 +28,16 @@
     { title:{hi:'फ़ीडबैक', en:'Feedback', ur:'فیڈبیک'}, url:{hi:'feedback.html', en:'feedback-en.html', ur:'feedback-ur.html'}, kw:'feedback suggestion sujhav' },
     { title:{hi:'अन्य प्रोफ़ाइल', en:'Other Profiles', ur:'دیگر پروفائل'}, url:{hi:'profiles.html', en:'profiles-en.html', ur:'profiles-ur.html'}, kw:'profiles rekhta poetistic' },
     { title:{hi:'नज़राना पेश करें', en:'Nazrana', ur:'نذرانہ'}, url:{hi:'support.html', en:'support-en.html', ur:'support-ur.html'}, kw:'nazrana donate support upi payment daan' },
+    { title:{hi:'बहर गाइड', en:'Behr (Meter) Guide', ur:'بحر گائیڈ'}, url:{hi:'behr.html', en:'behr.html', ur:'behr.html'}, kw:'behr bahr meter wazn taqti 1222 2122' },
+    { title:{hi:'शब्दकोश — लफ़्ज़ों के मतलब', en:'Word Meanings (Glossary)', ur:'الفاظ کے معنی'}, url:{hi:'glossary.html', en:'glossary.html', ur:'glossary.html'}, kw:'glossary lafz lafz-o-matlab matlab meaning shabdkosh dictionary words urdu hindi' },
+    { title:{hi:'मूड के हिसाब से', en:'By Mood', ur:'موڈ کے حساب سے'}, url:{hi:'moods.html', en:'moods.html', ur:'moods.html'}, kw:'mood moods feeling ehsas' },
+    { title:{hi:'इश्क़', en:'Ishq (love)', ur:'عشق'}, url:{hi:'mood-ishq.html', en:'mood-ishq.html', ur:'mood-ishq.html'}, kw:'ishq love mohabbat pyar' },
+    { title:{hi:'जुदाई', en:'Judai (separation)', ur:'جدائی'}, url:{hi:'mood-judai.html', en:'mood-judai.html', ur:'mood-judai.html'}, kw:'judai separation bichhad hijr' },
+    { title:{hi:'तन्हाई', en:'Tanhai (loneliness)', ur:'تنہائی'}, url:{hi:'mood-tanhai.html', en:'mood-tanhai.html', ur:'mood-tanhai.html'}, kw:'tanhai loneliness akela akelapan' },
+    { title:{hi:'उम्मीद', en:'Umeed (hope)', ur:'امید'}, url:{hi:'mood-umeed.html', en:'mood-umeed.html', ur:'mood-umeed.html'}, kw:'umeed ummeed hope asha' },
+    { title:{hi:'ज़िंदगी · ईमान', en:'Zindagi (life & faith)', ur:'زندگی'}, url:{hi:'mood-zindagi.html', en:'mood-zindagi.html', ur:'mood-zindagi.html'}, kw:'zindagi life emaan iman faith' },
+    { title:{hi:'ख़त भेजिए', en:'Send a Letter (Khat)', ur:'خط بھیجیں'}, url:{hi:'khat.html', en:'khat.html', ur:'khat.html'}, kw:'khat letter send likho' },
+    { title:{hi:'एक्सप्लोर', en:'Explore', ur:'ایکسپلور'}, url:{hi:'explore.html', en:'explore-en.html', ur:'explore-ur.html'}, kw:'explore feed discover' },
     { title:{hi:'सभी ग़ज़लें', en:'All Ghazals', ur:'تمام غزلیں'}, url:{hi:'ghazals.html', en:'ghazals-en.html', ur:'ghazals-ur.html'}, kw:'ghazals ghazal list' },
     { title:{hi:'सभी नज़्में', en:'All Nazms', ur:'تمام نظمیں'}, url:{hi:'nazms.html', en:'nazms-en.html', ur:'nazms-ur.html'}, kw:'nazms nazm list' },
     { title:{hi:'ऑडियो', en:'Audio', ur:'آڈیو'}, url:{hi:'audios.html', en:'audios-en.html', ur:'audios-ur.html'}, kw:'audio audios sound listen recording sunen suno awaaz awaz' }
@@ -138,6 +148,16 @@
       }
     });
 
+    /* v79: typing a behr pattern such as 1222 1222 or 2122 finds the ghazals written in it */
+    var behrQ = q.replace(/\s+/g, '');
+    if(/^[12]{3,}$/.test(behrQ) && typeof GHAZAL_ITEMS !== 'undefined'){
+      var BK = {hi:'बहर', en:'Behr', ur:'بحر'};
+      GHAZAL_ITEMS.forEach(function(it){
+        if(it.behr && it.behr.replace(/\s+/g, '').indexOf(behrQ) !== -1){
+          pageHits.push(resultRow(BK[L], ghazalLabel(it) + ' &nbsp;<span style="direction:ltr;unicode-bidi:isolate;letter-spacing:.1em;color:var(--gold-soft)">' + it.behr + '</span>', it.id + '.html'));
+        }
+      });
+    }
     function addPoem(item, labelFn){
       var m = Z.match(item, P); if(!m) return;
       var label = Z.highlightHtml(labelFn(item), P.vars), url = item.id + '.html' + qs + (m.verses.length ? '&v=' + m.verses[0] : '');

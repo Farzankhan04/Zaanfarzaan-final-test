@@ -6,11 +6,11 @@
   if(window.__zfSherImage) return; window.__zfSherImage = true;
 
   var BGS = ['sher-1.jpg', 'sher-2.jpg', 'sher-3.jpg', 'sher-4.jpg', 'sher-5.jpg', null];
-  var FMT = {post: [1080, 1350], story: [1080, 1920]};
+  var FMT = {post: [1080, 1350], story: [1080, 1920], wallpaper: [1080, 2340]};
   var T = {
     btn:   ['🖼 फ़ोटो कार्ड', '🖼 Photo card', '🖼 فوٹو کارڈ'],
     title: ['फ़ोटो कार्ड', 'Photo card', 'فوٹو کارڈ'],
-    post:  ['पोस्ट', 'Post', 'پوسٹ'], story: ['स्टोरी', 'Story', 'اسٹوری'],
+    post:  ['पोस्ट', 'Post', 'پوسٹ'], story: ['स्टोरी', 'Story', 'اسٹوری'], wallpaper: ['वॉलपेपर', 'Wallpaper', 'وال پیپر'],
     dl:    ['⬇ डाउनलोड', '⬇ Download', '⬇ ڈاؤن لوڈ'], share: ['शेयर करें', 'Share', 'شیئر کریں'],
     close: ['बंद करें', 'Close', 'بند کریں'], bg: ['पीछे की तस्वीर', 'Background', 'پس منظر'],
     plain: ['सादा', 'Plain', 'سادہ'],
@@ -159,7 +159,7 @@
     var cv = el('canvas', 'zf-pic-cv');
     var rowF = el('div', 'zf-pic-row'), rowP = el('div', 'zf-pic-row'), rowB = el('div', 'zf-pic-row'), rowA = el('div', 'zf-pic-row');
     var fb = {};
-    ['post', 'story'].forEach(function(k){ var b = el('button', 'zf-pic-b', t(k)); b.type = 'button'; b.addEventListener('click', function(){ st.fmt = k; sync(); }); fb[k] = b; rowF.appendChild(b); });
+    ['post', 'story', 'wallpaper'].forEach(function(k){ var b = el('button', 'zf-pic-b', t(k)); b.type = 'button'; b.addEventListener('click', function(){ st.fmt = k; sync(); }); fb[k] = b; rowF.appendChild(b); });
     var mb = el('button', 'zf-pic-b', t('mean')); mb.type = 'button'; mb.setAttribute('aria-pressed', 'true');
     mb.addEventListener('click', function(){ st.mean = !st.mean; sync(); }); rowF.appendChild(mb);
     var pn = el('span', 'zf-pic-pn'); var prev = el('button', 'zf-pic-b', '◀'), next = el('button', 'zf-pic-b', '▶'); prev.type = next.type = 'button';
@@ -207,7 +207,7 @@
       });
     }
     function sync(){
-      ['post', 'story'].forEach(function(k){ fb[k].className = 'zf-pic-b' + (st.fmt === k ? ' on' : ''); });
+      ['post', 'story', 'wallpaper'].forEach(function(k){ fb[k].className = 'zf-pic-b' + (st.fmt === k ? ' on' : ''); });
       th.forEach(function(b, i){ b.className = 'zf-pic-th' + (st.bg === i ? ' on' : ''); });
       pn.textContent = (st.p + 1) + ' / ' + pages.length;
       mb.className = 'zf-pic-b' + (st.mean ? ' on' : ''); mb.setAttribute('aria-pressed', st.mean ? 'true' : 'false');
