@@ -963,7 +963,7 @@ window.ZF_NEWEST_AUDIO = window.ZF_NEW_AUDIOS[0];
     if(window.self !== window.top || /admin-comments/.test(location.pathname)) return;
     var p = document.body && document.body.getAttribute('data-page');
     if(p === 'home' || p === 'ashaar' || p === 'explore' || p === 'khat' || p === 'moods' || p === 'ghazals' || p === 'nazms' || /\/(ghazal|nazm)-\d{1,3}(\.html)?$/.test(location.pathname) || /(^|\/)(index[^\/]*\.html)?$/.test(location.pathname)){
-      var s = document.createElement('script'); s.src = 'sher-image.js?v=5'; s.defer = true; document.body.appendChild(s);
+      var s = document.createElement('script'); s.src = 'sher-image.js?v=6'; s.defer = true; document.body.appendChild(s);
       var m = document.createElement('script'); m.src = 'sher-meanings.js?v=1'; m.defer = true; document.body.appendChild(m);      /* v72: meanings of hard words on every sher card */
     }
   }catch(e){}
@@ -1398,4 +1398,9 @@ window.ZF_NEWEST_AUDIO = window.ZF_NEW_AUDIOS[0];
   if(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '') || c.effectiveType === '3g')) return;
   function go(){ navigator.serviceWorker.ready.then(function(r){ if(r && r.active) r.active.postMessage({type: 'warm'}); }).catch(function(){}); }
   window.addEventListener('load', function(){ setTimeout(function(){ (window.requestIdleCallback || function(f){ setTimeout(f, 500); })(go, {timeout: 10000}); }, 6000); });
+})();
+
+/* v79: zf-extras.js - keyboard shortcuts, voice search, reading progress, print button, footer newsletter. Optional: if it fails to load the site works as before. */
+(function(){
+  try{ var s = document.createElement('script'); s.src = 'zf-extras.js?v=1'; s.async = true; (document.body || document.documentElement).appendChild(s); }catch(e){}
 })();
