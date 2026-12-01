@@ -2287,8 +2287,6 @@ html[dir="rtl"] .zf-progress i{transform-origin:right center;}
 .zf-x-help-x{position:absolute; top:.7rem; inset-inline-end:.8rem; background:none; border:0; color:var(--text-muted); font-size:1.1rem; cursor:pointer; padding:.3rem;}
 .zf-print-btn{color:var(--gold-soft); background:transparent; border:1px solid rgba(220,220,214,.35); border-radius:999px; padding:.38rem .95rem; font-size:.88rem; font-family:'Lora','Noto Serif Devanagari',sans-serif; cursor:pointer;}
 .zf-print-btn:hover,.zf-print-btn:focus-visible{border-color:var(--gold-soft); background:rgba(255,255,255,.06);}
-/* a hairline between the couplets of a poem card */
-.manuscript .verse:not(:last-child)::after{content:""; display:block; width:28px; height:1px; margin:1.05rem auto 0; background:var(--gold-soft); opacity:.28;}
 /* footer: newsletter mini-form (added by zf-extras.js only when the page has no newsletter box) and the shortcuts button */
 .sf-sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);}
 footer.site-footer .sf-nl{margin-top:1.3rem; max-width:30rem;}
@@ -2307,7 +2305,7 @@ footer.site-footer .sf-col a{padding:.5rem 0;}
 /* glossary page */
 .gl-wrap{max-width:900px; margin:0 auto; padding:0 6vw 12vh;}
 .gl-find{max-width:520px; margin:0 auto 1.4rem;}
-.gl-az{display:flex; flex-wrap:wrap; justify-content:center; gap:.35rem; margin:0 0 2rem; position:sticky; top:72px; z-index:5; padding:.5rem 0; background:var(--ink-deep);}
+.gl-az{display:flex; flex-wrap:wrap; justify-content:center; gap:.35rem; margin:0 0 1.6rem;}
 .gl-az a{min-width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; border:1px solid rgba(var(--zf-rgb),.3); border-radius:8px; color:var(--gold-soft); text-decoration:none; font-family:'Lora',serif; font-size:.9rem;}
 .gl-az a:hover,.gl-az a:focus-visible{background:var(--gold-soft); color:var(--ink-deep);}
 .gl-letter{scroll-margin-top:130px; margin-top:2rem;}
@@ -2400,3 +2398,23 @@ footer.site-footer .sf-col a{padding:.5rem 0;}
 html[data-theme="light"] .kind{color:#5a5649;}
 /* v79: the two home blocks that the v77 rhythm rule missed (word of the day, newsletter box) now use the same gap */
 main > .zf-lafz,main > .zf-newsletter{margin-top:var(--hg); margin-bottom:0;}
+
+/* v80: ONE rectangular search box everywhere - magnifier, text field and mic all sit inside the same bordered box, full width */
+.collection-search{width:min(calc(100% - 12vw), 820px); max-width:none; margin:0 auto 2rem; padding:0 .4rem 0 1rem; gap:.5rem; box-sizing:border-box; min-height:54px; background:rgba(var(--zf-rgb2),.05); border:1px solid rgba(var(--zf-rgb),.4); border-radius:8px; transition:border-color .2s, box-shadow .2s;}
+.collection-search:focus-within{border-color:var(--gold-soft); box-shadow:0 0 0 3px rgba(var(--zf-rgb),.16);}
+.collection-search svg{width:20px; height:20px;}
+.collection-search input{flex:1; min-width:0; background:transparent; border:0; border-radius:0; box-shadow:none; padding:.85rem .2rem; font-size:1rem;}
+.collection-search input:focus,.collection-search input:focus-visible{border:0; box-shadow:none; outline:none;}
+.collection-search .zf-mic{border:0; width:44px; height:44px; background:transparent;}
+.collection-search.gl-find{width:100%; margin:0 0 1.4rem;}
+/* home: the same gap above and below the ornament between the search box and Today's sher (was ~260px of leftovers: 3rem under the box, an empty results strip, padding, margins) */
+main > .site-search-compact{padding-bottom:0;}
+main .site-search-compact .collection-search{margin-bottom:0; width:100%;}   /* the home section already has 6vw side padding */
+#site-search-results:not(:has(*)){display:none;}
+main > .flourish + .sher-widget{margin-top:calc(var(--hg) * .5 - 9px);}   /* -9px: the "Aaj ka sher" label sits 9px inside the block, so the ornament has the same space above and below */
+/* behr pattern is a link to the Behr guide: a small arrow says so */
+a.behr-p::after{content:"\203A"; margin-inline-start:.55em; opacity:.7;}
+
+/* v81: "related results" label in the search results */
+.zf-rel-head{font-size:.82rem; color:var(--text-muted); letter-spacing:.02em; padding:1rem .4rem .35rem; border-top:1px solid rgba(var(--zf-rgb),.2); margin-top:.6rem;}
+#site-search-results > .zf-rel-head:first-child,#poem-list > .zf-rel-head:first-child{border-top:0; margin-top:0; padding-top:.2rem;}

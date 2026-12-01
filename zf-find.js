@@ -144,17 +144,92 @@
     var similar = addSimilar(qn, vars);      /* v67: other spellings of the same Roman word */
     return {qn: qn, vars: vars, gloss: g, raw: q, similar: similar};
   }
-  function hasAny(text, vars){ for(var i = 0; i < vars.length; i++) if(text.indexOf(vars[i]) !== -1) return true; return false; }
+  /* v81: spacing does not matter - "mujhko" finds "mujh ko" (and the other way round): vars of 6+ letters are also compared with the spaces taken out */
+  function hasAny(text, vars){
+    var i, tc = null;
+    for(i = 0; i < vars.length; i++) if(text.indexOf(vars[i]) !== -1) return true;
+    for(i = 0; i < vars.length; i++){
+      var vc = vars[i].indexOf(' ') !== -1 ? vars[i].replace(/ /g, '') : vars[i];
+      if(vc.length >= 6){ if(tc === null) tc = text.replace(/ /g, ''); if(tc.indexOf(vc) !== -1) return true; }
+    }
+    return false;
+  }
+
+
+  /* ---- v81: RELATED results ----
+     When the exact search finds nothing (or very little), look for poems whose lines contain MOST of the typed words, allowing for small spelling slips
+     (aur/or, tanhai/tanhayi, one letter more or less) and ignoring very common little words (ko, ka, hai...). The caller shows them under "Related results". */
+  var STOP = {ko:1, ka:1, ki:1, ke:1, hai:1, hain:1, na:1, ne:1, se:1, me:1, mein:1, bhi:1, to:1, ya:1, aur:1, par:1, pe:1, ho:1, hi:1, tha:1, thi:1, the:1, ye:1, yeh:1, wo:1, woh:1, is:1, us:1, jo:1, koi:1, kuch:1,
+               'का':1, 'की':1, 'के':1, 'को':1, 'है':1, 'हैं':1, 'न':1, 'ने':1, 'से':1, 'में':1, 'भी':1, 'तो':1, 'या':1, 'और':1, 'पर':1, 'हो':1, 'ही':1, 'था':1, 'थी':1, 'थे':1, 'ये':1, 'वो':1, 'जो':1, 'कोई':1, 'कुछ':1};
+  function lev(a, b, max){
+    if(a === b) return 0;
+    var la = a.length, lb = b.length; if(Math.abs(la - lb) > max) return max + 1;
+    var prev = [], cur = [], i, j;
+    for(j = 0; j <= lb; j++) prev[j] = j;
+    for(i = 1; i <= la; i++){
+      cur[0] = i; var rowMin = i;
+      for(j = 1; j <= lb; j++){ cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if(cur[j] < rowMin) rowMin = cur[j]; }
+      if(rowMin > max) return max + 1;
+      var t = prev; prev = cur; cur = t;
+    }
+    return prev[lb];
+  }
+  function tokHit(t, words, tc){
+    var i, w, roman = /^[a-z]+$/.test(t);
+    for(i = 0; i < words.length; i++){ if(words[i] === t) return words[i]; }                    /* the word itself */
+    if(t.length < 4) return null;                                                                 /* tiny words: only an exact word counts */
+    for(i = 0; i < words.length; i++){ if(words[i].indexOf(t) !== -1) return words[i]; }         /* inside a longer word (mohabbat / mohabbatein) */
+    if(t.length >= 6 && tc.indexOf(t) !== -1) return t;                                           /* typed without spaces */
+    if(roman && t.length >= 7){                                                                   /* typed without spaces AND spelt differently (terasahara / tera sahaara) */
+      var st = skel(t); if(st.length >= 6 && skel(tc).indexOf(st) !== -1) return t;
+    }
+    if(t.length >= 5){
+      var max = t.length >= 8 ? 2 : 1, stt = roman ? skel(t) : '';
+      for(i = 0; i < words.length; i++){
+        w = words[i]; if(Math.abs(w.length - t.length) > max) continue;
+        if(roman && /^[a-z]+$/.test(w) && skel(w) === stt) return w;                              /* same sound, other spelling */
+        if(lev(w, t, max) <= max) return w;                                                       /* one (or two, for long words) letters different */
+      }
+    }
+    return null;
+  }
+  function related(items, P, limit){
+    var toks = String(P && P.qn || '').split(' ').filter(function(t){ return t.length >= 2; }), out = [];
+    var content = toks.filter(function(t){ return !STOP[t]; }); if(content.length) toks = content;
+    if(!toks.length) return out;
+    var need = toks.length <= 2 ? toks.length : toks.length - 1;                  /* 1-2 words: all of them; 3+ words: all but one */
+    (items || []).forEach(function(item){
+      var c = cache(item), hits = [], words = {}, best = 0;
+      c.verses.forEach(function(v, i){
+        var top = 0, tw = [];
+        ['hi', 'en', 'ur'].forEach(function(sc){
+          var text = v.N[sc]; if(!text) return;
+          var ws = text.split(' '), tc = text.replace(/ /g, ''), n = 0, found = [];
+          toks.forEach(function(t){ var h = tokHit(t, ws, tc); if(h){ n++; found.push(h); } });
+          if(n > top){ top = n; tw = found; }
+        });
+        if(top >= need){ hits.push({i: i, s: top}); tw.forEach(function(x){ words[x] = 1; }); if(top > best) best = top; }
+      });
+      var titleHit = 0, tws = c.title.split(' ');
+      toks.forEach(function(t){ if(tokHit(t, tws, c.title.replace(/ /g, ''))) titleHit++; });
+      if(!hits.length && titleHit < need) return;
+      hits.sort(function(a, b){ return b.s - a.s || a.i - b.i; });
+      out.push({item: item, score: (best || titleHit) / toks.length + Math.min(hits.length, 5) * 0.02, m: {title: titleHit >= need, verses: hits.map(function(h){ return h.i; })},
+                P: {qn: P.qn, vars: Object.keys(words), gloss: [], raw: P.raw, similar: 0}});
+    });
+    out.sort(function(a, b){ return b.score - a.score; });
+    return out.slice(0, limit || 8);
+  }
 
   /* ---- highlight: wrap matches in <mark>; map positions in the normalised text back to the original ---- */
   function highlightHtml(text, vars){
     text = String(text == null ? '' : text);
     if(!vars || !vars.length) return esc(text);
-    var norm_ = '', map = [], last = ' ', i;
+    var norm_ = '', map = [], last = ' ', i, ns = '', nmap = [];
     for(i = 0; i < text.length; i++){
       var r = nc(text[i]);
       if(r === ' '){ if(last !== ' '){ norm_ += ' '; map.push(i); last = ' '; } }
-      else if(r){ for(var k = 0; k < r.length; k++){ norm_ += r[k]; map.push(i); } last = r.slice(-1); }
+      else if(r){ for(var k = 0; k < r.length; k++){ norm_ += r[k]; map.push(i); ns += r[k]; nmap.push(i); } last = r.slice(-1); }
     }
     var ranges = [];
     vars.forEach(function(v){
@@ -163,6 +238,14 @@
         var s = map[p], e = map[p + v.length - 1] + 1;
         while(e < text.length && nc(text[e]) === '' && text[e] !== '-' && text[e] !== "'" && text[e] !== '’') e++;
         ranges.push([s, e]); from = p + v.length;
+      }
+    });
+    vars.forEach(function(v){            /* v81: matches that only exist once the spaces are ignored ("mujhko" in "mujh ko") */
+      var vc = v ? v.replace(/ /g, '') : ''; if(vc.length < 6) return; var from = 0, p;
+      while((p = ns.indexOf(vc, from)) !== -1){
+        var s = nmap[p], e = nmap[p + vc.length - 1] + 1;
+        while(e < text.length && nc(text[e]) === '' && text[e] !== '-' && text[e] !== "'" && text[e] !== '’') e++;
+        ranges.push([s, e]); from = p + vc.length;
       }
     });
     if(!ranges.length) return esc(text);
@@ -262,5 +345,5 @@
     '.zf-snip-more,.zf-snip-gl{margin-top:.3rem;font-size:.76rem;opacity:.6}';
   document.head.appendChild(st);
 
-  window.ZFS = {skel: skel, norm: norm, parse: parse, match: match, snippets: snippets, highlightHtml: highlightHtml, highlightIn: highlightIn, ready: ready, cache: cache};
+  window.ZFS = {related: related, skel: skel, norm: norm, parse: parse, match: match, snippets: snippets, highlightHtml: highlightHtml, highlightIn: highlightIn, ready: ready, cache: cache};
 })();

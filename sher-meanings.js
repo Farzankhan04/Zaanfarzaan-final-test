@@ -26,7 +26,7 @@
   function ensure(cb){
     if(ready) return cb(true);
     waiting.push(cb); if(loading) return; loading = true;
-    var need = []; if(!window.ZF_LAFZ) need.push('lafz-data.js?v=1'); if(!window.ZFS) need.push('zf-find.js?v=2');
+    var need = []; if(!window.ZF_LAFZ) need.push('lafz-data.js?v=1'); if(!window.ZFS) need.push('zf-find.js?v=3');
     var left = need.length, ok = true;
     function fin(){ loading = false; if(ok && window.ZF_LAFZ && window.ZFS){ try{ build(); ready = true; }catch(e){ ready = false; } } var w = waiting; waiting = []; w.forEach(function(f){ f(ready); }); }
     if(!left) fin(); else need.forEach(function(s){ loadScript(s, function(g){ ok = ok && g; if(--left <= 0) fin(); }); });

@@ -98,12 +98,16 @@
   var bar = null, tick = false;
   function progress(){
     tick = false;
-    var d = document.querySelector('.poem-detail.open');
-    if(!d || !d.getBoundingClientRect){ if(bar) bar.style.opacity = '0'; return; }
-    var r = d.getBoundingClientRect();
-    if(!bar){ bar = el('div', 'zf-progress'); bar.setAttribute('aria-hidden', 'true'); bar.appendChild(el('i')); document.body.appendChild(bar); }
-    var total = r.height - window.innerHeight * 0.5, p = total > 60 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
-    bar.firstChild.style.transform = 'scaleX(' + p.toFixed(3) + ')'; bar.style.opacity = r.height > window.innerHeight * 1.15 ? '1' : '0';
+    var d = document.querySelector('.poem-detail.open'), p = 0, show = false;
+    if(d && d.getBoundingClientRect){                                   /* an open poem: progress through the poem */
+      var r = d.getBoundingClientRect(), total = r.height - window.innerHeight * 0.5;
+      p = total > 60 ? Math.min(1, Math.max(0, -r.top / total)) : 0; show = r.height > window.innerHeight * 1.15;
+    } else if(!document.querySelector('.xf-page')){                      /* every other page (not the endless Explore feed): progress through the page */
+      var de = document.documentElement, max = de.scrollHeight - window.innerHeight;
+      p = max > 0 ? Math.min(1, Math.max(0, (window.pageYOffset || de.scrollTop) / max)) : 0; show = max > window.innerHeight * 0.15;
+    }
+    if(!bar){ if(!show) return; bar = el('div', 'zf-progress'); bar.setAttribute('aria-hidden', 'true'); bar.appendChild(el('i')); document.body.appendChild(bar); }
+    bar.firstChild.style.transform = 'scaleX(' + p.toFixed(3) + ')'; bar.style.opacity = show ? '1' : '0';
   }
   function reqProgress(){ if(!tick){ tick = true; requestAnimationFrame(progress); } }
   window.addEventListener('scroll', reqProgress, {passive: true}); window.addEventListener('resize', reqProgress);
@@ -133,8 +137,6 @@
   /* ---------- 6. newsletter mini-form in the footer ---------- */
   function footerNl(){
     var U = window.ZF_NEWSLETTER_USERNAME, brand = document.querySelector('footer.site-footer .sf-brand'), ex = document.getElementById('sf-nl');
-    var box = document.getElementById('zf-newsletter');
-    if(box){ if(ex && ex.parentNode) ex.parentNode.removeChild(ex); return; }             /* the page already has the big newsletter box */
     if(ex || !U || !brand) return;
     var w = el('div', 'sf-nl'); w.id = 'sf-nl';
     w.innerHTML = '<p class="sf-nl-h">New ghazals and nazms in your inbox</p>' +

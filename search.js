@@ -110,7 +110,7 @@
   /* ZFS (zf-find.js) does the real matching: any word or sher, in Hindi/Roman/Urdu spelling, plus meanings from the glossary. */
   function loadFind(cb){
     if(window.ZFS){ cb(); return; }
-    var s = document.createElement('script'); s.src = 'zf-find.js?v=2'; s.onload = cb; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = 'zf-find.js?v=3'; s.onload = cb; document.head.appendChild(s);
   }
   loadFind(function(){ window.ZFS.ready(function(){ if(input.value) render(input.value); }); });
 
@@ -158,8 +158,9 @@
         }
       });
     }
+    var seen = {};
     function addPoem(item, labelFn){
-      var m = Z.match(item, P); if(!m) return;
+      var m = Z.match(item, P); if(!m) return; seen[item.id] = 1;
       var label = Z.highlightHtml(labelFn(item), P.vars), url = item.id + '.html' + qs + (m.verses.length ? '&v=' + m.verses[0] : '');
       var row = resultRow(item.kind, label, url, m.verses.length ? Z.snippets(item, m, P, L, 2) : '');
       (m.title ? titleHits : bodyHits).push({row: row, n: m.verses.length});
@@ -168,10 +169,28 @@
     if(typeof NAZM_ITEMS !== 'undefined') NAZM_ITEMS.forEach(function(it){ addPoem(it, nazmLabel); });
     bodyHits.sort(function(a, b){ return b.n - a.n; });
 
-    var all = pageHits.concat(titleHits.map(function(x){ return x.row; }), bodyHits.map(function(x){ return x.row; })).slice(0, MAX_RESULTS);
+    var exactAll = pageHits.concat(titleHits.map(function(x){ return x.row; }), bodyHits.map(function(x){ return x.row; })).slice(0, MAX_RESULTS);
+    var all = exactAll.slice();
+
+    /* v81: RELATED results - when the exact search finds fewer than 3 poems, show the poems that contain most of the typed words (small spelling slips allowed) */
+    var exactPoems = titleHits.length + bodyHits.length;
+    if(q.replace(/\s+/g, '').length >= 3 && exactPoems < 3 && Z.related && !/^[12]{3,}$/.test(behrQ)){
+      var pool = [];
+      if(typeof GHAZAL_ITEMS !== 'undefined') pool = pool.concat(GHAZAL_ITEMS);
+      if(typeof NAZM_ITEMS !== 'undefined') pool = pool.concat(NAZM_ITEMS);
+      var rel = Z.related(pool.filter(function(it){ return !seen[it.id]; }), P, 8);
+      if(rel.length){
+        var HEAD = exactPoems ? {hi:'मिलते-जुलते नतीजे', en:'Related results', ur:'ملتے جلتے نتائج'} : {hi:'सीधा मेल नहीं मिला — ये मिलते-जुलते हैं', en:'No exact match \u2014 these are close', ur:'عین مطابق نہیں ملا — یہ قریب ہیں'};
+        var head = document.createElement('div'); head.className = 'zf-rel-head'; head.textContent = HEAD[L]; all.push(head);
+        rel.forEach(function(r){
+          var it = r.item, lab = it.id.indexOf('ghazal') === 0 ? ghazalLabel(it) : nazmLabel(it);
+          all.push(resultRow(it.kind, Z.highlightHtml(lab, r.P.vars), it.id + '.html' + (r.m.verses.length ? '?v=' + r.m.verses[0] : ''), r.m.verses.length ? Z.snippets(it, r.m, r.P, L, 2) : ''));
+        });
+      }
+    }
     all.forEach(function(row){ resultsEl.appendChild(row); });
     noResultsEl.classList.toggle('show', all.length === 0);
-    if(all.length === 0 && window.ZF_stat) window.ZF_stat('search_miss', query);      /* v67: what people look for and do not find */
+    if(exactAll.length === 0 && window.ZF_stat) window.ZF_stat('search_miss', query);      /* v67: what people look for and do not find (counted even when related results are shown) */
   }
 
   input.addEventListener('input', function(e){ render(e.target.value); });
