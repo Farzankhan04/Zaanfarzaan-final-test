@@ -988,7 +988,7 @@ window.ZF_NEWEST_AUDIO = window.ZF_NEW_AUDIOS[0];
     var m = /[?&]q=([^&]+)/.exec(location.search);
     if(!m || !/\/(ghazal|nazm)-\d{1,3}(\.html)?$/.test(location.pathname)) return;
     var q = decodeURIComponent(m[1].replace(/\+/g, ' ')), vm = /[?&]v=(\d+)/.exec(location.search), vi = vm ? +vm[1] : null;
-    var s = document.createElement('script'); s.src = 'zf-find.js?v=2';
+    var s = document.createElement('script'); s.src = 'zf-find.js?v=3';
     s.onload = function(){
       window.ZFS.ready(function(){
         var go = function(){ var c = document.querySelector('.card.manuscript'); if(c) window.ZFS.highlightIn(c, window.ZFS.parse(q), true, vi); };
@@ -1192,7 +1192,7 @@ window.ZF_NEWEST_AUDIO = window.ZF_NEW_AUDIOS[0];
   try{
     if(window.self !== window.top) return;
     if(document.body && document.body.getAttribute('data-page') === 'home'){
-      var loadToday = function(){ if(window.__zfLtLoaded) return; window.__zfLtLoaded = true; var s = document.createElement('script'); s.src = 'lafz-today.js?v=1'; s.defer = true; document.body.appendChild(s); };
+      var loadToday = function(){ if(window.__zfLtLoaded) return; window.__zfLtLoaded = true; var s = document.createElement('script'); s.src = 'lafz-today.js?v=2'; s.defer = true; document.body.appendChild(s); };
       var anchor = document.getElementById('zf-mood') || document.getElementById('zf-game');
       if(anchor && 'IntersectionObserver' in window){
         var io = new IntersectionObserver(function(es){ if(es.some(function(e){ return e.isIntersecting; })){ io.disconnect(); loadToday(); } }, {rootMargin: '900px 0px'});
@@ -1402,5 +1402,5 @@ window.ZF_NEWEST_AUDIO = window.ZF_NEW_AUDIOS[0];
 
 /* v79: zf-extras.js - keyboard shortcuts, voice search, reading progress, print button, footer newsletter. Optional: if it fails to load the site works as before. */
 (function(){
-  try{ var s = document.createElement('script'); s.src = 'zf-extras.js?v=1'; s.async = true; (document.body || document.documentElement).appendChild(s); }catch(e){}
+  try{ var s = document.createElement('script'); s.src = 'zf-extras.js?v=2'; s.async = true; (document.body || document.documentElement).appendChild(s); }catch(e){}
 })();

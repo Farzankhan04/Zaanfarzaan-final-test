@@ -90,7 +90,7 @@
     loadState = 'loading'; render();
     var need = [];
     if(!window.ZF_LAFZ) need.push('lafz-data.js?v=1');
-    if(!window.ZFS) need.push('zf-find.js?v=2');
+    if(!window.ZFS) need.push('zf-find.js?v=3');
     var left = need.length, ok = true;
     function one(g){ ok = ok && g; if(--left <= 0) finish(); }
     function finish(){ if(ok && window.ZF_LAFZ){ LAFZ = window.ZF_LAFZ.filter(function(e){ return e && e.k && e.k.length && e.r && e.r.length && (e.h || e.e); }); loadState = 'ready'; cb(true); } else { loadState = 'fail'; render(); cb(false); } }

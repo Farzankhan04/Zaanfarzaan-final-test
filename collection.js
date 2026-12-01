@@ -88,7 +88,7 @@
   let lastQuery = '';
   function loadFind(){
     if(window.ZFS){ window.ZFS.ready(function(){ if(searchInput && searchInput.value) renderList(searchInput.value); }); return; }
-    const sc = document.createElement('script'); sc.src = 'zf-find.js?v=2';
+    const sc = document.createElement('script'); sc.src = 'zf-find.js?v=3';
     sc.onload = function(){ window.ZFS.ready(function(){ if(searchInput && searchInput.value) renderList(searchInput.value); }); };
     document.head.appendChild(sc);
   }
@@ -474,7 +474,22 @@
       if(!LT.pass(item)) return;       /* v64: filters */
       rows.push({item: item, snip: snip, P: P});
     });
-    LT.sortRows(rows).forEach(function(row, shownIndex){   /* v64: sort */
+    /* v81: RELATED results - nothing matched exactly: show the poems that contain most of the typed words (small spelling slips allowed), best first */
+    const exactCount = rows.length; let relNote = false;
+    if(q !== '' && exactCount === 0 && window.ZFS && window.ZFS.related && q.replace(/\s+/g, '').length >= 3){
+      const pp = P0 || window.ZFS.parse(filter);
+      window.ZFS.related(ITEMS, pp, 10).forEach(function(r){
+        if(!LT.pass(r.item)) return;
+        rows.push({item: r.item, snip: r.m.verses.length ? window.ZFS.snippets(r.item, r.m, r.P, lang(), 2) : '', P: r.P});
+      });
+      if(rows.length){
+        relNote = true;
+        const note = document.createElement('div'); note.className = 'zf-rel-head';
+        note.textContent = {hi: 'सीधा मेल नहीं मिला — ये मिलते-जुलते हैं', en: 'No exact match \u2014 these are close', ur: 'عین مطابق نہیں ملا — یہ قریب ہیں'}[lang()] || '';
+        listEl.appendChild(note);
+      }
+    }
+    (relNote ? rows : LT.sortRows(rows)).forEach(function(row, shownIndex){   /* v64: sort (not for related results: they stay best-first) */
       const item = row.item, snip = row.snip, P = row.P;
       const a = document.createElement('a');
       a.dataset.id = item.id;
@@ -503,7 +518,7 @@
       listEl.appendChild(a);
     });
     noResultsEl.classList.toggle('show', q !== '' && rows.length === 0 && !LT.active());
-    if(q !== '' && rows.length === 0 && !LT.active() && window.ZF_stat) window.ZF_stat('search_miss', q);      /* v67: what people look for and do not find */
+    if(q !== '' && exactCount === 0 && !LT.active() && window.ZF_stat) window.ZF_stat('search_miss', q);      /* v67: what people look for and do not find */
     LT.afterRender(rows.length);
   }
 
@@ -566,7 +581,8 @@
   function behrHtml(item){
     if(!item || !item.behr) return '';
     var l = window.ZF_LANG, lab = l === 'en' ? 'Behr (meter)' : (l === 'ur' ? '\u0628\u062d\u0631' : '\u092c\u0939\u0930');
-    return '<div class="behr"><span class="behr-l">' + lab + '</span><span class="behr-p" dir="ltr">' + String(item.behr).replace(/[^0-9 ]/g, '') + '</span></div>';
+    var pat = String(item.behr).replace(/[^0-9 ]/g, '');
+    return '<div class="behr"><span class="behr-l">' + lab + '</span><a class="behr-p" dir="ltr" href="behr.html#b-' + pat.replace(/ +/g, '-') + '" title="Behr guide">' + pat + '</a></div>';
   }
 
   function renderDetail(item, idx){

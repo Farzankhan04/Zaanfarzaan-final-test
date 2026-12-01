@@ -249,7 +249,7 @@
       }
       found = out; cb();
     }
-    if(window.ZFS) run(); else { var s = document.createElement('script'); s.src = 'zf-find.js?v=2'; s.onload = run; s.onerror = function(){ found = []; cb(); }; document.head.appendChild(s); }
+    if(window.ZFS) run(); else { var s = document.createElement('script'); s.src = 'zf-find.js?v=3'; s.onload = run; s.onerror = function(){ found = []; cb(); }; document.head.appendChild(s); }
   }
 
   /* ---------- start ---------- */

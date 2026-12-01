@@ -21,6 +21,7 @@
     '.zf-lafz-r{font-family:Lora,Georgia,serif;font-size:.95rem;color:var(--zf-mute);letter-spacing:.06em;margin-top:.1rem}'+
     '.zf-lafz-m{font-size:1.2rem;line-height:1.7;color:var(--gold-soft,var(--gold));margin:.9rem 0 .1rem}'+
     '.zf-lafz-e{font-size:.92rem;color:var(--zf-mute)}'+
+    '.zf-lafz-all{display:inline-block;margin-top:1.1rem;padding:.55rem .4rem;color:var(--gold-soft,var(--gold));text-underline-offset:3px;font-size:.95rem}'+
     '.zf-lafz-sep{width:44px;height:1px;background:rgba(var(--zf-rgb),.4);margin:1.1rem auto .9rem}'+
     '.zf-lafz-u{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--zf-mute);margin-bottom:.5rem}'+
     '.zf-lafz-s{font-size:1.15rem;line-height:1.9;color:var(--zf-text2)}'+
@@ -69,6 +70,7 @@
     });
     row.appendChild(sh);
     card.appendChild(row); box.appendChild(card);
+    var all = el('a', 'zf-lafz-all', tr('सभी लफ़्ज़ों के मतलब देखिए →', 'See all word meanings →', 'تمام الفاظ کے معنی دیکھیے ←')); all.href = 'glossary.html'; box.appendChild(all);
   }
   var prev = window.ZF_rerenderCollection;
   window.ZF_rerenderCollection = function(){ if(typeof prev === 'function') prev(); render(); };
